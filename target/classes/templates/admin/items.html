@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Moderate Item Reports')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: background}"></div>
+<nav th:replace="~{fragments/layout :: navbar('admin')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<section class="py-4">
+    <div class="container">
+        <div class="mb-4">
+            <a th:href="@{/admin/dashboard}" class="small text-cyan text-decoration-none">&larr; Admin Dashboard</a>
+            <h1 class="fw-bold mb-0">Item Reports Moderation</h1>
+        </div>
+
+        <form th:action="@{/admin/items}" method="get" class="glass-card p-3 mb-4">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label-glow">Keyword</label>
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-glass" placeholder="Report code, title, reporter..."/>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label-glow">Type</label>
+                    <select name="itemType" class="form-select form-select-glass">
+                        <option value="">All Types</option>
+                        <option value="LOST" th:selected="${selectedType != null and selectedType.name() == 'LOST'}">LOST</option>
+                        <option value="FOUND" th:selected="${selectedType != null and selectedType.name() == 'FOUND'}">FOUND</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label-glow">Approval</label>
+                    <select name="approvalStatus" class="form-select form-select-glass">
+                        <option value="">All Approvals</option>
+                        <option value="PENDING" th:selected="${selectedApproval != null and selectedApproval.name() == 'PENDING'}">PENDING</option>
+                        <option value="APPROVED" th:selected="${selectedApproval != null and selectedApproval.name() == 'APPROVED'}">APPROVED</option>
+                        <option value="REJECTED" th:selected="${selectedApproval != null and selectedApproval.name() == 'REJECTED'}">REJECTED</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-3d-cyan flex-grow-1">Filter</button>
+                    <a th:href="@{/admin/items}" class="btn btn-3d-outline">Reset</a>
+                </div>
+            </div>
+        </form>
+
+        <div class="glass-card p-4">
+            <div class="table-responsive">
+                <table class="table glass-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Item</th>
+                            <th>Reporter</th>
+                            <th>Approval</th>
+                            <th>Item Status</th>
+                            <th class="text-end">Admin Controls</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="it : ${items}">
+                            <td class="font-mono-code small text-cyan" th:text="${it.reportCode}">CODE</td>
+                            <td>
+                                <a th:href="@{${it.itemType.name() == 'LOST' ? '/lost-items/' + it.id : '/found-items/' + it.id}}"
+                                   class="text-white fw-semibold text-decoration-none" th:text="${it.title}">Title</a>
+                                <div class="small text-muted" th:text="${it.itemType.name() + ' • ' + it.category.name + ' • ' + it.location}">Info</div>
+                            </td>
+                            <td class="small">
+                                <div th:text="${it.reporter.fullName}">Name</div>
+                                <div class="text-muted" th:text="${it.reporter.studentId}">ID</div>
+                            </td>
+                            <td>
+                                <span class="status-badge"
+                                      th:classappend="${it.approvalStatus.name() == 'APPROVED' ? 'badge-approved' : (it.approvalStatus.name() == 'PENDING' ? 'badge-pending' : 'badge-rejected')}"
+                                      th:text="${it.approvalStatus.label}">Approved</span>
+                            </td>
+                            <td>
+                                <form th:action="@{/admin/items/{id}/status(id=${it.id})}" method="post" class="d-flex gap-1">
+                                    <select name="status" class="form-select form-select-glass form-select-sm" style="width:145px;">
+                                        <option th:each="st : ${allStatuses}" th:value="${st.name()}" th:text="${st.label}" th:selected="${st == it.status}"></option>
+                                    </select>
+                                    <button type="submit" class="btn btn-outline-info btn-sm">Set</button>
+                                </form>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <form th:if="${it.approvalStatus.name() != 'APPROVED'}" th:action="@{/admin/items/{id}/approve(id=${it.id})}" method="post">
+                                        <button type="submit" class="btn btn-outline-success btn-sm" title="Approve">Approve</button>
+                                    </form>
+                                    <form th:if="${it.approvalStatus.name() != 'REJECTED'}" th:action="@{/admin/items/{id}/reject(id=${it.id})}" method="post">
+                                        <button type="submit" class="btn btn-outline-warning btn-sm" title="Reject">Reject</button>
+                                    </form>
+                                    <form th:id="'adminDel_' + ${it.id}" th:action="@{/admin/items/{id}/delete(id=${it.id})}" method="post">
+                                        <button type="button" class="btn btn-outline-danger btn-sm"
+                                                th:attr="data-form-id='adminDel_' + ${it.id}, data-confirm-title='Delete Item Report', data-confirm-message='Delete ' + ${it.reportCode} + ' permanently?'"
+                                                onclick="confirmActionFromBtn(this)">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

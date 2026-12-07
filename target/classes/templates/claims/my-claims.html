@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Claim Requests')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: background}"></div>
+<nav th:replace="~{fragments/layout :: navbar('claims')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<section class="py-4">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+            <div>
+                <span class="text-cyan small fw-bold text-uppercase">Ownership Verification</span>
+                <h1 class="fw-bold mb-0">My Claim Requests &amp; History</h1>
+            </div>
+            <a th:href="@{/found-items}" class="btn btn-3d-cyan"><i class="bi bi-search me-2"></i>Browse Found Items</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(claims)}" class="glass-card p-5 text-center">
+            <img th:src="@{/images/empty-state.svg}" alt="No claims" style="max-width:190px;" class="mb-3"/>
+            <h4 class="fw-bold">No Claim Requests Submitted Yet</h4>
+            <p class="text-muted mb-4">If you spot your missing belonging in Found Items or Smart Matches, submit a claim request for admin verification.</p>
+            <a th:href="@{/found-items}" class="btn btn-3d-cyan">Browse Found Items</a>
+        </div>
+
+        <div class="row g-4" th:if="${!#lists.isEmpty(claims)}">
+            <div class="col-12" th:each="claim : ${claims}">
+                <div class="glass-card p-4 tilt-3d">
+                    <div class="row align-items-center g-3">
+                        <div class="col-md-2">
+                            <img th:src="${claim.item.displayImage}" th:alt="${claim.item.title}"
+                                 class="rounded-4 w-100" style="height:105px;object-fit:cover;border:1px solid rgba(56,189,248,0.25);"/>
+                        </div>
+                        <div class="col-md-7">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <span class="font-mono-code small text-cyan" th:text="${claim.claimCode}">CLM-2026</span>
+                                <span class="status-badge" th:classappend="${claim.status.cssClass}" th:text="${claim.status.label}">Pending</span>
+                                <span class="small text-muted" th:text="${#temporals.format(claim.createdAt, 'dd MMM yyyy HH:mm')}">Date</span>
+                            </div>
+                            <h5 class="fw-bold text-white mb-1" th:text="${claim.item.title}">Item Name</h5>
+                            <p class="small text-muted mb-2">
+                                <strong>Your Explanation:</strong> <span th:text="${claim.ownershipExplanation}">Explanation</span>
+                            </p>
+                            <div class="small text-light" th:if="${claim.adminNotes != null and !claim.adminNotes.isBlank()}">
+                                <span class="text-cyan fw-semibold">Admin Review Note:</span> <span th:text="${claim.adminNotes}">Notes</span>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-md-end">
+                            <div class="small text-muted mb-2">Item Code: <span class="font-mono-code text-white" th:text="${claim.item.reportCode}">FND</span></div>
+                            <a th:href="@{/found-items/{id}(id=${claim.item.id})}" class="btn btn-3d-outline btn-sm">View Found Item</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

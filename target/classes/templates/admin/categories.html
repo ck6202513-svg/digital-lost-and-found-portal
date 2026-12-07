@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Categories')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: background}"></div>
+<nav th:replace="~{fragments/layout :: navbar('admin')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<section class="py-4">
+    <div class="container">
+        <div class="mb-4">
+            <a th:href="@{/admin/dashboard}" class="small text-cyan text-decoration-none">&larr; Admin Dashboard</a>
+            <h1 class="fw-bold mb-0">Item Categories Management</h1>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="glass-card p-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle text-cyan me-2"></i>Add New Category</h5>
+                    <form th:action="@{/admin/categories}" th:object="${categoryDto}" method="post" data-prevent-double-submit="true">
+                        <div class="mb-3">
+                            <label class="form-label-glow">Category Name *</label>
+                            <input type="text" th:field="*{name}" class="form-control form-control-glass" placeholder="e.g., Lab Equipment" required/>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label-glow">Bootstrap Icon Class *</label>
+                            <input type="text" th:field="*{iconClass}" class="form-control form-control-glass" placeholder="bi-cpu-fill" required/>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label-glow">Description</label>
+                            <input type="text" th:field="*{description}" class="form-control form-control-glass" placeholder="Short description"/>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label-glow">Accent Color</label>
+                                <input type="color" th:field="*{colorAccent}" class="form-control form-control-glass" style="height:42px;"/>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label-glow">Display Order</label>
+                                <input type="number" th:field="*{displayOrder}" class="form-control form-control-glass"/>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-3d-cyan w-100">Create Category</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="glass-card p-4">
+                    <div class="table-responsive">
+                        <table class="table glass-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Slug</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="cat : ${categories}">
+                                    <td>
+                                        <i class="bi me-2 text-cyan" th:classappend="${cat.iconClass}"></i>
+                                        <strong th:text="${cat.name}">Name</strong>
+                                        <div class="small text-muted" th:text="${cat.description}">Desc</div>
+                                    </td>
+                                    <td class="font-mono-code small text-muted" th:text="${cat.slug}">slug</td>
+                                    <td>
+                                        <span class="status-badge" th:classappend="${cat.active} ? 'badge-approved' : 'badge-rejected'"
+                                              th:text="${cat.active ? 'Active' : 'Disabled'}">Active</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <form th:action="@{/admin/categories/{id}/toggle(id=${cat.id})}" method="post">
+                                            <button type="submit" class="btn btn-outline-info btn-sm"
+                                                    th:text="${cat.active ? 'Disable' : 'Enable'}">Toggle</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

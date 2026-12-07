@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home - Digital Lost & Found Portal')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: background}"></div>
+<nav th:replace="~{fragments/layout :: navbar('home')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<!-- 3D Interactive Hero Section -->
+<section class="hero-section">
+    <canvas id="heroThreeCanvas"></canvas>
+    <div class="container hero-content">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="hero-pill mb-4 gsap-hero">
+                    <i class="bi bi-cpu-fill"></i> Smart Campus Recovery Network
+                </span>
+                <h1 class="display-4 fw-bold mb-4 gsap-hero">
+                    Lost Something? <span class="gradient-text">Let's Find It Together.</span>
+                </h1>
+                <p class="lead text-light opacity-75 mb-4 gsap-hero">
+                    Report missing belongings, register found campus items, unlock automated smart matching scores,
+                    and verify claims securely through your college Lost &amp; Found hub.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mb-5 gsap-hero">
+                    <a th:href="@{/report-lost}" class="btn btn-3d-primary btn-lg d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-exclamation-diamond-fill"></i> Report Lost Item
+                    </a>
+                    <a th:href="@{/report-found}" class="btn btn-3d-cyan btn-lg d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-box2-heart-fill"></i> Report Found Item
+                    </a>
+                </div>
+
+                <!-- Live Animated Statistics -->
+                <div class="row g-3 gsap-hero">
+                    <div class="col-4">
+                        <div class="glass-card p-3 text-center tilt-3d">
+                            <div class="fs-2 fw-bold text-white" th:attr="data-counter=${totalLost}" th:text="${totalLost}">0</div>
+                            <div class="small text-cyan fw-semibold">Lost Reports</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="glass-card p-3 text-center tilt-3d">
+                            <div class="fs-2 fw-bold text-white" th:attr="data-counter=${totalFound}" th:text="${totalFound}">0</div>
+                            <div class="small text-cyan fw-semibold">Found Items</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="glass-card p-3 text-center tilt-3d">
+                            <div class="fs-2 fw-bold text-success" th:attr="data-counter=${totalReturned}" th:text="${totalReturned}">0</div>
+                            <div class="small text-light opacity-75 fw-semibold">Returned</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3D Floating Campus Items Stage -->
+            <div class="col-lg-6">
+                <div class="hero-3d-showcase gsap-hero">
+                    <div class="hero-center-core">
+                        <div class="stat-icon-box mb-2"><i class="bi bi-radar"></i></div>
+                        <div class="fw-bold text-white">AI-Assisted Match</div>
+                        <div class="small text-cyan">Real-Time Campus Sync</div>
+                    </div>
+
+                    <div class="floating-item-chip chip-1">
+                        <span class="chip-icon"><i class="bi bi-phone-fill"></i></span>
+                        <div>
+                            <div class="fw-semibold small text-white">Mobile Phones</div>
+                            <div class="text-muted" style="font-size:0.72rem;">IMEI &amp; Case Match</div>
+                        </div>
+                    </div>
+
+                    <div class="floating-item-chip chip-2">
+                        <span class="chip-icon"><i class="bi bi-person-badge-fill"></i></span>
+                        <div>
+                            <div class="fw-semibold small text-white">Student ID Cards</div>
+                            <div class="text-muted" style="font-size:0.72rem;">Instant Desk Alert</div>
+                        </div>
+                    </div>
+
+                    <div class="floating-item-chip chip-3">
+                        <span class="chip-icon"><i class="bi bi-book-half"></i></span>
+                        <div>
+                            <div class="fw-semibold small text-white">Books &amp; Notes</div>
+                            <div class="text-muted" style="font-size:0.72rem;">Library &amp; Labs</div>
+                        </div>
+                    </div>
+
+                    <div class="floating-item-chip chip-4">
+                        <span class="chip-icon"><i class="bi bi-wallet2"></i></span>
+                        <div>
+                            <div class="fw-semibold small text-white">Wallets &amp; Cards</div>
+                            <div class="text-muted" style="font-size:0.72rem;">Private Verification</div>
+                        </div>
+                    </div>
+
+                    <div class="floating-item-chip chip-5">
+                        <span class="chip-icon"><i class="bi bi-key-fill"></i></span>
+                        <div>
+                            <div class="fw-semibold small text-white">Hostel Keys</div>
+                            <div class="text-muted" style="font-size:0.72rem;">Fast Recovery</div>
+                        </div>
+                    </div>
+
+                    <div class="floating-item-chip chip-6">
+                        <span class="chip-icon"><i class="bi bi-backpack2-fill"></i></span>
+                        <div>
+                            <div class="fw-semibold small text-white">Laptop Bags</div>
+                            <div class="text-muted" style="font-size:0.72rem;">Safe Storage</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recently Reported Items -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3 gsap-reveal">
+            <div>
+                <span class="text-cyan small fw-bold text-uppercase">Live Campus Feed</span>
+                <h2 class="fw-bold mb-0">Recently Reported Items</h2>
+            </div>
+            <div class="d-flex gap-2">
+                <a th:href="@{/lost-items}" class="btn btn-3d-outline btn-sm">View All Lost</a>
+                <a th:href="@{/found-items}" class="btn btn-3d-cyan btn-sm">View All Found</a>
+            </div>
+        </div>
+
+        <div class="row g-4" th:if="${!#lists.isEmpty(recentItems)}">
+            <div class="col-md-6 col-lg-4 gsap-reveal" th:each="item : ${recentItems}">
+                <div class="glass-card item-card-3d tilt-3d">
+                    <div class="item-thumb-wrap">
+                        <img th:src="${item.displayImage}" th:alt="${item.title}"/>
+                        <span class="item-code-pill font-mono-code" th:text="${item.reportCode}">LST-2026</span>
+                        <span class="position-absolute top-0 end-0 m-2 status-badge"
+                              th:classappend="${item.itemType.name() == 'LOST'} ? 'badge-lost' : 'badge-found'"
+                              th:text="${item.itemType.label}">Lost Item</span>
+                    </div>
+                    <div class="p-4 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-cyan fw-semibold">
+                                <i class="bi me-1" th:classappend="${item.category.iconClass}"></i>
+                                <span th:text="${item.category.name}">Category</span>
+                            </span>
+                            <span class="status-badge" th:classappend="${item.status.cssClass}" th:text="${item.status.label}">Status</span>
+                        </div>
+                        <h5 class="fw-bold text-white mb-2" th:text="${item.title}">Item Title</h5>
+                        <p class="text-muted small mb-3 flex-grow-1" th:text="${item.shortDescription}">Description</p>
+                        <div class="small text-light opacity-75 mb-3">
+                            <div><i class="bi bi-geo-alt me-1 text-cyan"></i><span th:text="${item.location}">Location</span></div>
+                            <div><i class="bi bi-calendar3 me-1 text-purple"></i><span th:text="${item.itemDate}">Date</span></div>
+                        </div>
+                        <a th:href="@{${item.itemType.name() == 'LOST' ? '/lost-items/' + item.id : '/found-items/' + item.id}}"
+                           class="btn btn-3d-outline btn-sm w-100">
+                            View Details <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5 gsap-reveal">
+            <span class="text-cyan small fw-bold text-uppercase">4-Step Recovery Flow</span>
+            <h2 class="fw-bold mt-1">How It Works</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3 gsap-reveal">
+                <div class="glass-card p-4 h-100 tilt-3d">
+                    <div class="stat-icon-box mb-3"><i class="bi bi-1-circle-fill"></i></div>
+                    <h5 class="fw-bold">Report in Seconds</h5>
+                    <p class="text-muted small mb-0">Submit a lost or found item report with campus location, date, photo, and unique report ID generation.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3 gsap-reveal">
+                <div class="glass-card p-4 h-100 tilt-3d">
+                    <div class="stat-icon-box mb-3"><i class="bi bi-stars"></i></div>
+                    <h5 class="fw-bold">Smart Match Engine</h5>
+                    <p class="text-muted small mb-0">Our matching system compares category, keywords, location, and date to surface indicative match scores.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3 gsap-reveal">
+                <div class="glass-card p-4 h-100 tilt-3d">
+                    <div class="stat-icon-box mb-3"><i class="bi bi-shield-check"></i></div>
+                    <h5 class="fw-bold">Submit Claim Proof</h5>
+                    <p class="text-muted small mb-0">Explain ownership and provide hidden identifying details. Personal contact info remains strictly protected.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3 gsap-reveal">
+                <div class="glass-card p-4 h-100 tilt-3d">
+                    <div class="stat-icon-box mb-3"><i class="bi bi-award-fill"></i></div>
+                    <h5 class="fw-bold">Verified Handover</h5>
+                    <p class="text-muted small mb-0">Campus admin verifies ownership, approves the claim, notifies both parties, and marks the item Returned.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="glass-card p-4 p-lg-5 gsap-reveal">
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-5">
+                    <span class="text-purple small fw-bold text-uppercase">Platform Capabilities</span>
+                    <h2 class="fw-bold mt-1 mb-3">Built for Security, Speed &amp; Campus Trust</h2>
+                    <p class="text-muted mb-4">Designed from the ground up with Spring Security, BCrypt encryption, MySQL relational persistence, and real-time notifications.</p>
+                    <a th:href="@{/register}" class="btn btn-3d-primary">Create Student Account</a>
+                </div>
+                <div class="col-lg-7">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25 h-100">
+                                <i class="bi bi-incognito text-cyan fs-4 mb-2 d-block"></i>
+                                <h6 class="fw-bold">Privacy-First Claims</h6>
+                                <p class="text-muted small mb-0">Student emails and phone numbers are never leaked publicly on item cards.</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25 h-100">
+                                <i class="bi bi-funnel-fill text-purple fs-4 mb-2 d-block"></i>
+                                <h6 class="fw-bold">Database Search &amp; Filters</h6>
+                                <p class="text-muted small mb-0">Filter by category, campus zone, date range, keywords, and sort order with pagination.</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25 h-100">
+                                <i class="bi bi-bell-fill text-cyan fs-4 mb-2 d-block"></i>
+                                <h6 class="fw-bold">Instant Alerts</h6>
+                                <p class="text-muted small mb-0">Automatic notifications for potential matches, claim approvals, and status updates.</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25 h-100">
+                                <i class="bi bi-graph-up-arrow text-purple fs-4 mb-2 d-block"></i>
+                                <h6 class="fw-bold">Admin Command Center</h6>
+                                <p class="text-muted small mb-0">Full moderation, claim verification workflow, category management, and analytics charts.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script th:src="@{/js/hero-3d.js}"></script>
+</body>
+</html>

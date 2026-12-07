@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Registration')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: background}"></div>
+<nav th:replace="~{fragments/layout :: navbar('register')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="glass-card p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <div class="stat-icon-box mx-auto mb-3"><i class="bi bi-person-plus-fill"></i></div>
+                        <h2 class="fw-bold mb-1">Student Registration</h2>
+                        <p class="text-muted small">Create your verified campus identity to report lost items, register found belongings, and submit ownership claims.</p>
+                    </div>
+
+                    <form th:action="@{/register}" th:object="${registrationDto}" method="post" data-prevent-double-submit="true">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label-glow">Full Name *</label>
+                                <input type="text" th:field="*{fullName}" class="form-control form-control-glass" placeholder="e.g., Aarav Sharma" required/>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label-glow">College Email *</label>
+                                <input type="email" th:field="*{email}" class="form-control form-control-glass" placeholder="name@campus.edu" required/>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label-glow">Student ID *</label>
+                                <input type="text" th:field="*{studentId}" class="form-control form-control-glass" placeholder="e.g., CS2025019" required/>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('studentId')}" th:errors="*{studentId}"></div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label-glow">Department *</label>
+                                <select th:field="*{department}" class="form-select form-select-glass" required>
+                                    <option value="">Select Department</option>
+                                    <option value="Computer Science & Engineering">Computer Science &amp; Engineering</option>
+                                    <option value="Electronics & Communication">Electronics &amp; Communication</option>
+                                    <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                    <option value="Civil Engineering">Civil Engineering</option>
+                                    <option value="Information Technology">Information Technology</option>
+                                    <option value="Business Administration">Business Administration</option>
+                                    <option value="Sciences & Humanities">Sciences &amp; Humanities</option>
+                                </select>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('department')}" th:errors="*{department}"></div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label-glow">Semester *</label>
+                                <select th:field="*{semester}" class="form-select form-select-glass" required>
+                                    <option value="">Select Semester</option>
+                                    <option th:each="i : ${#numbers.sequence(1,8)}" th:value="'Semester ' + ${i}" th:text="'Semester ' + ${i}"></option>
+                                </select>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('semester')}" th:errors="*{semester}"></div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label-glow">Phone Number *</label>
+                                <input type="text" th:field="*{phone}" class="form-control form-control-glass" placeholder="+91 98765 43210" required/>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label-glow">Password *</label>
+                                <input type="password" id="regPassword" th:field="*{password}" class="form-control form-control-glass" placeholder="Minimum 6 characters" required/>
+                                <div class="progress mt-2 bg-dark" style="height: 5px;">
+                                    <div id="passwordStrengthBar" class="progress-bar" style="width: 0%;"></div>
+                                </div>
+                                <small id="passwordStrengthText" class="text-muted" style="font-size: 0.72rem;">Password strength</small>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label-glow">Confirm Password *</label>
+                                <input type="password" th:field="*{confirmPassword}" class="form-control form-control-glass" placeholder="Re-enter password" required/>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 d-grid">
+                            <button type="submit" class="btn btn-3d-cyan py-2" data-loading-text="Creating Account...">
+                                <i class="bi bi-check2-circle me-2"></i>Register Student Account
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center small text-muted mt-4">
+                        Already registered? <a th:href="@{/login}" class="text-cyan fw-semibold text-decoration-none">Sign in here</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

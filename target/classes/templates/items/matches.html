@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Smart Matches Hub')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: background}"></div>
+<nav th:replace="~{fragments/layout :: navbar('matches')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<section class="py-4">
+    <div class="container">
+        <div class="glass-card p-4 mb-4">
+            <span class="text-purple small fw-bold text-uppercase">Intelligent Matching Engine</span>
+            <h1 class="fw-bold mb-1">Smart Lost &amp; Found Matches</h1>
+            <p class="text-muted small mb-0">
+                Scores are indicative similarity estimates comparing item name, category, description, location, and date—not a guarantee of ownership. Admin verifies all claims before handover.
+            </p>
+        </div>
+
+        <div th:if="${#lists.isEmpty(matches)}" class="glass-card p-5 text-center">
+            <img th:src="@{/images/empty-state.svg}" alt="No matches" style="max-width:190px;" class="mb-3"/>
+            <h4 class="fw-bold">No Potential Matches Yet</h4>
+            <p class="text-muted mb-4">Either you have no open lost reports, or no newly found campus items currently match them.</p>
+            <a th:href="@{/found-items}" class="btn btn-3d-cyan me-2">Browse Found Items</a>
+            <a th:href="@{/report-lost}" class="btn btn-3d-primary">Report Lost Item</a>
+        </div>
+
+        <div class="row g-4" th:if="${!#lists.isEmpty(matches)}">
+            <div class="col-lg-6" th:each="m : ${matches}">
+                <div class="glass-card p-4 tilt-3d h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="status-badge" th:classappend="${m.badgeClass}" th:text="${m.matchPercentage + '% Indicative Match'}">88%</span>
+                        <span class="small text-muted" th:text="${m.confidenceLabel}">Confidence</span>
+                    </div>
+                    <div class="progress bg-dark mb-3" style="height:7px;">
+                        <div class="progress-bar bg-info" th:style="'width:' + ${m.matchPercentage} + '%'"></div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-danger border-opacity-25 h-100">
+                                <div class="small text-danger fw-semibold mb-1">Your Lost Report</div>
+                                <div class="font-mono-code small text-cyan" th:text="${m.sourceItem.reportCode}">LST</div>
+                                <div class="fw-bold text-white small" th:text="${m.sourceItem.title}">Lost Title</div>
+                                <div class="text-muted" style="font-size:0.75rem;" th:text="${m.sourceItem.location}">Loc</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-35 h-100">
+                                <div class="small text-cyan fw-semibold mb-1">Found Campus Item</div>
+                                <div class="font-mono-code small text-cyan" th:text="${m.candidateItem.reportCode}">FND</div>
+                                <div class="fw-bold text-white small" th:text="${m.candidateItem.title}">Found Title</div>
+                                <div class="text-muted" style="font-size:0.75rem;" th:text="${m.candidateItem.location}">Loc</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                        <span class="badge bg-primary bg-opacity-25 text-light fw-normal" th:each="r : ${m.matchReasons}" th:text="${r}">Reason</span>
+                    </div>
+
+                    <a th:href="@{/found-items/{id}(id=${m.candidateItem.id}, linkedLostId=${m.sourceItem.id})}"
+                       class="btn btn-3d-cyan btn-sm w-100">
+                        Inspect Found Item &amp; Submit Claim <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

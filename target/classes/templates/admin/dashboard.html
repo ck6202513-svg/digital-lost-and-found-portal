@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: background}"></div>
+<nav th:replace="~{fragments/layout :: navbar('admin')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<section class="py-4">
+    <div class="container">
+        <!-- Admin Header + Subnav -->
+        <div class="glass-card p-4 mb-4">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+                <div>
+                    <span class="hero-pill mb-2"><i class="bi bi-shield-lock-fill"></i> Campus Administration Console</span>
+                    <h1 class="fw-bold mb-0">Admin <span class="gradient-text">Command Center</span></h1>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/admin/claims}" class="btn btn-3d-primary btn-sm"><i class="bi bi-clipboard2-check me-1"></i>Review Claims</a>
+                    <a th:href="@{/admin/items}" class="btn btn-3d-cyan btn-sm"><i class="bi bi-box-seam me-1"></i>Moderate Items</a>
+                    <a th:href="@{/admin/students}" class="btn btn-3d-outline btn-sm"><i class="bi bi-people me-1"></i>Students</a>
+                    <a th:href="@{/admin/categories}" class="btn btn-3d-outline btn-sm"><i class="bi bi-tags me-1"></i>Categories</a>
+                    <a th:href="@{/admin/notifications}" class="btn btn-3d-outline btn-sm"><i class="bi bi-megaphone me-1"></i>Broadcast</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6 Admin Stat Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="glass-card p-3 tilt-3d h-100">
+                    <div class="small text-muted">Students</div>
+                    <div class="fs-2 fw-bold text-white" th:attr="data-counter=${totalStudents}" th:text="${totalStudents}">0</div>
+                    <div class="small text-cyan">Registered</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="glass-card p-3 tilt-3d h-100">
+                    <div class="small text-muted">Lost Items</div>
+                    <div class="fs-2 fw-bold text-white" th:attr="data-counter=${totalLost}" th:text="${totalLost}">0</div>
+                    <div class="small text-purple">Total Reports</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="glass-card p-3 tilt-3d h-100">
+                    <div class="small text-muted">Found Items</div>
+                    <div class="fs-2 fw-bold text-white" th:attr="data-counter=${totalFound}" th:text="${totalFound}">0</div>
+                    <div class="small text-cyan">Logged</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="glass-card p-3 tilt-3d h-100">
+                    <div class="small text-muted">Returned</div>
+                    <div class="fs-2 fw-bold text-success" th:attr="data-counter=${totalReturned}" th:text="${totalReturned}">0</div>
+                    <div class="small text-muted">Completed</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="glass-card p-3 tilt-3d h-100">
+                    <div class="small text-muted">Pending Reports</div>
+                    <div class="fs-2 fw-bold text-warning" th:attr="data-counter=${pendingReports}" th:text="${pendingReports}">0</div>
+                    <a th:href="@{/admin/items(approvalStatus='PENDING')}" class="small text-cyan text-decoration-none">Review &rarr;</a>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="glass-card p-3 tilt-3d h-100">
+                    <div class="small text-muted">Pending Claims</div>
+                    <div class="fs-2 fw-bold text-warning" th:attr="data-counter=${pendingClaims}" th:text="${pendingClaims}">0</div>
+                    <a th:href="@{/admin/claims}" class="small text-cyan text-decoration-none">Verify &rarr;</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Chart + Recent Claims -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="glass-card p-4 h-100">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-bar-chart-fill text-cyan me-2"></i>Items by Category</h5>
+                    <div style="height: 270px;">
+                        <canvas id="adminCategoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="glass-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-clipboard2-check text-purple me-2"></i>Latest Claim Requests</h5>
+                        <a th:href="@{/admin/claims}" class="small text-cyan text-decoration-none">Manage All &rarr;</a>
+                    </div>
+                    <div th:if="${#lists.isEmpty(recentClaims)}" class="text-muted small py-3">No claims yet.</div>
+                    <div class="table-responsive" th:if="${!#lists.isEmpty(recentClaims)}">
+                        <table class="table glass-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Claim</th>
+                                    <th>Item</th>
+                                    <th>Student</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="c : ${recentClaims}">
+                                    <td class="font-mono-code small text-cyan" th:text="${c.claimCode}">CLM</td>
+                                    <td class="small fw-semibold" th:text="${c.item.title}">Item</td>
+                                    <td class="small" th:text="${c.claimant.fullName}">Name</td>
+                                    <td><span class="status-badge" th:classappend="${c.status.cssClass}" th:text="${c.status.label}">Status</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Activity Feed -->
+        <div class="glass-card p-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-activity text-cyan me-2"></i>Recent Platform Activity</h5>
+            <div class="row">
+                <div class="col-md-6" th:each="act : ${recentActivities}">
+                    <div class="timeline-item mb-2">
+                        <span class="timeline-dot"></span>
+                        <div class="small text-white" th:text="${act.description}">Activity</div>
+                        <div class="text-muted" style="font-size:0.72rem;" th:text="${#temporals.format(act.createdAt, 'dd MMM yyyy HH:mm')}">Date</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', () => {
+        const ctx = document.getElementById('adminCategoryChart');
+        if (!ctx) return;
+        const statsMap = /*[[${categoryStats}]]*/ {};
+        const labels = Object.keys(statsMap);
+        const values = Object.values(statsMap);
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Reported Items',
+                    data: values,
+                    backgroundColor: 'rgba(6, 182, 212, 0.65)',
+                    borderColor: '#22d3ee',
+                    borderWidth: 1,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(56,189,248,0.08)' } },
+                    y: { beginAtZero: true, ticks: { color: '#cbd5e1', stepSize: 1 }, grid: { color: 'rgba(56,189,248,0.08)' } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    });
+</script>
+</body>
+</html>

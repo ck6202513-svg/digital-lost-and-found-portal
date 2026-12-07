@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Review Claim Requests')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: background}"></div>
+<nav th:replace="~{fragments/layout :: navbar('admin')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<section class="py-4">
+    <div class="container">
+        <div class="mb-4">
+            <a th:href="@{/admin/dashboard}" class="small text-cyan text-decoration-none">&larr; Admin Dashboard</a>
+            <h1 class="fw-bold mb-0">Claim Verification &amp; Handover</h1>
+        </div>
+
+        <form th:action="@{/admin/claims}" method="get" class="glass-card p-3 mb-4">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label-glow">Search Claims</label>
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-glass" placeholder="Claim code, item, student ID..."/>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label-glow">Status</label>
+                    <select name="status" class="form-select form-select-glass">
+                        <option value="">All Statuses</option>
+                        <option value="PENDING" th:selected="${selectedStatus != null and selectedStatus.name() == 'PENDING'}">Pending</option>
+                        <option value="UNDER_REVIEW" th:selected="${selectedStatus != null and selectedStatus.name() == 'UNDER_REVIEW'}">Under Review</option>
+                        <option value="APPROVED" th:selected="${selectedStatus != null and selectedStatus.name() == 'APPROVED'}">Approved</option>
+                        <option value="REJECTED" th:selected="${selectedStatus != null and selectedStatus.name() == 'REJECTED'}">Rejected</option>
+                        <option value="RETURNED" th:selected="${selectedStatus != null and selectedStatus.name() == 'RETURNED'}">Returned</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-3d-cyan flex-grow-1">Filter</button>
+                    <a th:href="@{/admin/claims}" class="btn btn-3d-outline">Reset</a>
+                </div>
+            </div>
+        </form>
+
+        <div th:if="${#lists.isEmpty(claims)}" class="glass-card p-5 text-center">
+            <img th:src="@{/images/empty-state.svg}" alt="No claims" style="max-width:170px;" class="mb-3"/>
+            <h4 class="fw-bold">No Claim Requests Found</h4>
+        </div>
+
+        <div class="d-flex flex-column gap-4" th:if="${!#lists.isEmpty(claims)}">
+            <div class="glass-card p-4" th:each="c : ${claims}">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom border-info border-opacity-25">
+                    <div>
+                        <span class="font-mono-code text-cyan fw-bold me-2" th:text="${c.claimCode}">CLM</span>
+                        <span class="status-badge" th:classappend="${c.status.cssClass}" th:text="${c.status.label}">Pending</span>
+                    </div>
+                    <span class="small text-muted" th:text="'Submitted: ' + ${#temporals.format(c.createdAt, 'dd MMM yyyy HH:mm')}">Date</span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-lg-6">
+                        <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25 h-100">
+                            <div class="small text-cyan fw-semibold mb-1">Found Item Under Claim</div>
+                            <div class="fw-bold text-white" th:text="${c.item.title + ' (' + c.item.reportCode + ')'}">Item</div>
+                            <div class="small text-muted mb-2" th:text="${c.item.category.name + ' • ' + c.item.location + ' • ' + c.item.itemDate}">Details</div>
+                            <div class="small text-light" th:if="${c.item.identifyingInfo != null}">
+                                <strong>Finder's Hidden Notes:</strong> <span th:text="${c.item.identifyingInfo}">Hidden</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25 h-100">
+                            <div class="small text-purple fw-semibold mb-1">Claimant Verification Proof</div>
+                            <div class="fw-bold text-white" th:text="${c.claimant.fullName + ' (' + c.claimant.studentId + ')'}">Student</div>
+                            <div class="small text-muted mb-2" th:text="${c.claimant.email + ' • ' + c.claimant.phone}">Contact</div>
+                            <div class="small text-light mb-1"><strong>Explanation:</strong> <span th:text="${c.ownershipExplanation}">Exp</span></div>
+                            <div class="small text-cyan"><strong>Identifying Proof:</strong> <span th:text="${c.identifyingDetails}">Proof</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review Form -->
+                <form th:action="@{/admin/claims/{id}/review(id=${c.id})}" method="post" class="row g-2 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label-glow">Admin Verification Notes</label>
+                        <input type="text" name="adminNotes" th:value="${c.adminNotes}" class="form-control form-control-glass form-control-sm"
+                               placeholder="Enter verification note, handover desk instructions, or rejection reason..."/>
+                    </div>
+                    <div class="col-md-6 d-flex flex-wrap justify-content-md-end gap-2">
+                        <button type="submit" name="status" value="UNDER_REVIEW" class="btn btn-outline-info btn-sm">Mark Under Review</button>
+                        <button type="submit" name="status" value="APPROVED" class="btn btn-outline-success btn-sm">Approve Claim</button>
+                        <button type="submit" name="status" value="REJECTED" class="btn btn-outline-danger btn-sm">Reject</button>
+                        <button type="submit" name="status" value="RETURNED" class="btn btn-3d-cyan btn-sm">Mark Returned</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

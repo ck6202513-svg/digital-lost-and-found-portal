@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Profile & History')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: background}"></div>
+<nav th:replace="~{fragments/layout :: navbar('profile')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<section class="py-4">
+    <div class="container">
+        <!-- Profile Header -->
+        <div class="glass-card p-4 mb-4">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-4 d-flex align-items-center justify-content-center fw-bold fs-3 text-white"
+                         style="width:72px;height:72px;background:linear-gradient(135deg,#06b6d4,#7c3aed);"
+                         th:text="${user.initials}">AS</div>
+                    <div>
+                        <h2 class="fw-bold mb-0" th:text="${user.fullName}">Name</h2>
+                        <div class="small text-cyan font-mono-code" th:text="${user.studentId + ' • ' + user.email}">ID</div>
+                        <div class="small text-muted" th:text="${user.department + ' • ' + user.semester + ' • ' + user.phone}">Dept</div>
+                    </div>
+                </div>
+                <span class="status-badge badge-found" th:text="${user.role.label}">Student</span>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left: Edit Profile + Change Password -->
+            <div class="col-lg-5">
+                <div class="glass-card p-4 mb-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-person-gear text-cyan me-2"></i>Update Personal Details</h5>
+                    <form th:action="@{/profile/update}" th:object="${profileUpdateDto}" method="post" data-prevent-double-submit="true">
+                        <div class="mb-3">
+                            <label class="form-label-glow">Full Name</label>
+                            <input type="text" th:field="*{fullName}" class="form-control form-control-glass" required/>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label-glow">Department</label>
+                            <input type="text" th:field="*{department}" class="form-control form-control-glass" required/>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label-glow">Semester</label>
+                                <input type="text" th:field="*{semester}" class="form-control form-control-glass" required/>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label-glow">Phone</label>
+                                <input type="text" th:field="*{phone}" class="form-control form-control-glass" required/>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-3d-cyan btn-sm w-100">Save Profile Changes</button>
+                    </form>
+                </div>
+
+                <div class="glass-card p-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-shield-lock text-purple me-2"></i>Change Password</h5>
+                    <form th:action="@{/profile/change-password}" th:object="${passwordChangeDto}" method="post" data-prevent-double-submit="true">
+                        <div class="mb-3">
+                            <label class="form-label-glow">Current Password</label>
+                            <input type="password" th:field="*{currentPassword}" class="form-control form-control-glass" required/>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label-glow">New Password</label>
+                            <input type="password" th:field="*{newPassword}" class="form-control form-control-glass" minlength="6" required/>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label-glow">Confirm New Password</label>
+                            <input type="password" th:field="*{confirmPassword}" class="form-control form-control-glass" minlength="6" required/>
+                        </div>
+                        <button type="submit" class="btn btn-3d-primary btn-sm w-100">Update Password</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right: Tabs for Lost Items, Found Items, Claims, Activity -->
+            <div class="col-lg-7">
+                <div class="glass-card p-4">
+                    <ul class="nav nav-pills gap-2 mb-4" id="profileHistoryTabs" role="tablist">
+                        <li class="nav-item"><button class="btn btn-3d-outline btn-sm active" data-bs-toggle="pill" data-bs-target="#tabLost" type="button">Lost Reports (<span th:text="${#lists.size(lostItems)}">0</span>)</button></li>
+                        <li class="nav-item"><button class="btn btn-3d-outline btn-sm" data-bs-toggle="pill" data-bs-target="#tabFound" type="button">Found Reports (<span th:text="${#lists.size(foundItems)}">0</span>)</button></li>
+                        <li class="nav-item"><button class="btn btn-3d-outline btn-sm" data-bs-toggle="pill" data-bs-target="#tabClaims" type="button">Claims (<span th:text="${#lists.size(claims)}">0</span>)</button></li>
+                        <li class="nav-item"><button class="btn btn-3d-outline btn-sm" data-bs-toggle="pill" data-bs-target="#tabActivity" type="button">Activity Log</button></li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <!-- Lost Items -->
+                        <div class="tab-pane fade show active" id="tabLost">
+                            <div th:if="${#lists.isEmpty(lostItems)}" class="text-muted small py-3">No lost items reported yet.</div>
+                            <div class="d-flex flex-column gap-2" th:each="item : ${lostItems}">
+                                <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25 d-flex justify-content-between align-items-center mb-2">
+                                    <div>
+                                        <span class="font-mono-code small text-cyan" th:text="${item.reportCode}">LST</span>
+                                        <div class="fw-semibold text-white" th:text="${item.title}">Title</div>
+                                        <div class="small text-muted" th:text="${item.location + ' • ' + item.itemDate}">Info</div>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="status-badge" th:classappend="${item.status.cssClass}" th:text="${item.status.label}">Lost</span>
+                                        <a th:href="@{/lost-items/{id}(id=${item.id})}" class="btn btn-3d-outline btn-sm py-1 px-2">View</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Found Items -->
+                        <div class="tab-pane fade" id="tabFound">
+                            <div th:if="${#lists.isEmpty(foundItems)}" class="text-muted small py-3">No found items registered yet.</div>
+                            <div class="d-flex flex-column gap-2" th:each="item : ${foundItems}">
+                                <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25 d-flex justify-content-between align-items-center mb-2">
+                                    <div>
+                                        <span class="font-mono-code small text-cyan" th:text="${item.reportCode}">FND</span>
+                                        <div class="fw-semibold text-white" th:text="${item.title}">Title</div>
+                                        <div class="small text-muted" th:text="${item.location + ' • ' + item.itemDate}">Info</div>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="status-badge" th:classappend="${item.status.cssClass}" th:text="${item.status.label}">Found</span>
+                                        <a th:href="@{/found-items/{id}(id=${item.id})}" class="btn btn-3d-outline btn-sm py-1 px-2">View</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Claims -->
+                        <div class="tab-pane fade" id="tabClaims">
+                            <div th:if="${#lists.isEmpty(claims)}" class="text-muted small py-3">No claim requests submitted yet.</div>
+                            <div class="d-flex flex-column gap-2" th:each="c : ${claims}">
+                                <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25 d-flex justify-content-between align-items-center mb-2">
+                                    <div>
+                                        <span class="font-mono-code small text-cyan" th:text="${c.claimCode}">CLM</span>
+                                        <div class="fw-semibold text-white" th:text="${c.item.title}">Item</div>
+                                        <div class="small text-muted" th:text="${#temporals.format(c.createdAt, 'dd MMM yyyy')}">Date</div>
+                                    </div>
+                                    <span class="status-badge" th:classappend="${c.status.cssClass}" th:text="${c.status.label}">Status</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Activity -->
+                        <div class="tab-pane fade" id="tabActivity">
+                            <div th:if="${#lists.isEmpty(activities)}" class="text-muted small py-3">No activity recorded yet.</div>
+                            <div th:each="act : ${activities}" class="timeline-item">
+                                <span class="timeline-dot"></span>
+                                <div class="small text-white" th:text="${act.description}">Desc</div>
+                                <div class="text-muted" style="font-size:0.72rem;" th:text="${#temporals.format(act.createdAt, 'dd MMM yyyy HH:mm')}">Date</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

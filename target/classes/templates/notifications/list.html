@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Notifications')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: background}"></div>
+<nav th:replace="~{fragments/layout :: navbar('notifications')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<section class="py-4">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+            <div>
+                <span class="text-cyan small fw-bold text-uppercase">Alerts &amp; Updates</span>
+                <h1 class="fw-bold mb-0">Notification Center</h1>
+            </div>
+            <form th:action="@{/notifications/mark-all-read}" method="post" th:if="${!#lists.isEmpty(notifications)}">
+                <button type="submit" class="btn btn-3d-outline btn-sm"><i class="bi bi-check2-all me-1"></i>Mark All as Read</button>
+            </form>
+        </div>
+
+        <div th:if="${#lists.isEmpty(notifications)}" class="glass-card p-5 text-center">
+            <img th:src="@{/images/empty-state.svg}" alt="No notifications" style="max-width:180px;" class="mb-3"/>
+            <h4 class="fw-bold">You're All Caught Up</h4>
+            <p class="text-muted mb-0">Match discoveries, claim decisions, and campus admin updates will appear here.</p>
+        </div>
+
+        <div class="d-flex flex-column gap-3" th:if="${!#lists.isEmpty(notifications)}">
+            <div class="glass-card p-4" th:each="n : ${notifications}"
+                 th:classappend="${!n.read} ? 'border-info border-opacity-75' : ''">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="stat-icon-box flex-shrink-0">
+                            <i class="bi" th:classappend="${n.type.iconClass}"></i>
+                        </div>
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="fw-bold text-white" th:text="${n.title}">Title</span>
+                                <span th:if="${!n.read}" class="badge bg-info text-dark">Unread</span>
+                                <span class="badge bg-dark border border-info border-opacity-25 text-cyan" th:text="${n.type.label}">Type</span>
+                            </div>
+                            <p class="small text-light opacity-75 mb-1" th:text="${n.message}">Message</p>
+                            <div class="text-muted" style="font-size:0.75rem;" th:text="${#temporals.format(n.createdAt, 'dd MMM yyyy HH:mm')}">Time</div>
+                        </div>
+                    </div>
+                    <form th:action="@{/notifications/{id}/read(id=${n.id})}" method="post" class="flex-shrink-0">
+                        <input type="hidden" name="redirectUrl" th:value="${n.relatedUrl != null ? n.relatedUrl : '/notifications'}"/>
+                        <button type="submit" class="btn btn-3d-cyan btn-sm">Open Details</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

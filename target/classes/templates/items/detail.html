@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${item.title})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: background}"></div>
+<nav th:replace="~{fragments/layout :: navbar(${item.itemType.name() == 'LOST' ? 'lost' : 'found'})}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<section class="py-4">
+    <div class="container">
+        <div class="mb-3">
+            <a th:href="@{${item.itemType.name() == 'LOST' ? '/lost-items' : '/found-items'}}" class="small text-cyan text-decoration-none">
+                <i class="bi bi-arrow-left me-1"></i>Back to <span th:text="${item.itemType.label}">Items</span>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Showcase Card -->
+            <div class="col-lg-5">
+                <div class="glass-card p-3 tilt-3d">
+                    <div class="rounded-4 overflow-hidden position-relative" style="background:#070d1f;">
+                        <img th:src="${item.displayImage}" th:alt="${item.title}" class="w-100" style="max-height:360px;object-fit:cover;"/>
+                        <span class="item-code-pill font-mono-code" th:text="${item.reportCode}">CODE</span>
+                    </div>
+                    <div class="p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-cyan fw-semibold">
+                                <i class="bi me-1" th:classappend="${item.category.iconClass}"></i>
+                                <span th:text="${item.category.name}">Category</span>
+                            </span>
+                            <span class="status-badge" th:classappend="${item.status.cssClass}" th:text="${item.status.label}">Status</span>
+                        </div>
+                        <div class="small text-muted">
+                            Moderation Status: <strong class="text-white" th:text="${item.approvalStatus.label}">Approved</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Details & Claim Panel -->
+            <div class="col-lg-7">
+                <div class="glass-card p-4 mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                        <div>
+                            <span class="status-badge mb-2"
+                                  th:classappend="${item.itemType.name() == 'LOST'} ? 'badge-lost' : 'badge-found'"
+                                  th:text="${item.itemType.label}">Type</span>
+                            <h2 class="fw-bold mb-0" th:text="${item.title}">Item Name</h2>
+                        </div>
+                        <form th:if="${isOwnerOrAdmin}" th:id="'delItemForm_' + ${item.id}" th:action="@{/items/{id}/delete(id=${item.id})}" method="post">
+                            <button type="button" class="btn btn-outline-danger btn-sm"
+                                    th:attr="data-form-id='delItemForm_' + ${item.id}, data-confirm-title='Delete Item Report', data-confirm-message='Are you sure you want to permanently remove ' + ${item.reportCode} + '?'"
+                                    onclick="confirmActionFromBtn(this)">
+                                <i class="bi bi-trash me-1"></i>Delete
+                            </button>
+                        </form>
+                    </div>
+
+                    <p class="text-light opacity-90 mb-4" th:text="${item.description}">Description</p>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25">
+                                <div class="small text-muted">Campus Location</div>
+                                <div class="fw-semibold text-white"><i class="bi bi-geo-alt-fill text-cyan me-1"></i><span th:text="${item.location}">Loc</span></div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25">
+                                <div class="small text-muted" th:text="${item.itemType.name() == 'LOST' ? 'Lost Date' : 'Found Date'}">Date</div>
+                                <div class="fw-semibold text-white"><i class="bi bi-calendar3 text-purple me-1"></i><span th:text="${item.itemDate}">Date</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Privacy-Aware Verification / Contact Info -->
+                    <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25 mb-3">
+                        <div class="fw-semibold small text-cyan mb-1"><i class="bi bi-shield-lock-fill me-1"></i>Privacy &amp; Verification Info</div>
+                        <div th:if="${isOwnerOrAdmin}">
+                            <div class="small text-light mb-1" th:if="${item.identifyingInfo != null and !item.identifyingInfo.isBlank()}">
+                                <strong>Identifying Notes:</strong> <span th:text="${item.identifyingInfo}">Notes</span>
+                            </div>
+                            <div class="small text-light">
+                                <strong>Reporter Contact:</strong> <span th:text="${item.contactInfo != null ? item.contactInfo : item.reporter.email}">Contact</span>
+                            </div>
+                        </div>
+                        <div th:unless="${isOwnerOrAdmin}" class="small text-muted">
+                            Private reporter details and hidden identifying proofs are protected. Submit a claim request below to verify ownership via the Campus Admin Desk.
+                        </div>
+                    </div>
+
+                    <!-- Claim Request Section (for Found Items) -->
+                    <div th:if="${item.itemType.name() == 'FOUND'}" class="mt-4">
+                        <div sec:authorize="isAnonymous()" class="p-3 rounded-4 bg-info bg-opacity-10 border border-info border-opacity-25 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <span class="small text-light">Think this belonging is yours? Sign in to submit a verified claim request.</span>
+                            <a th:href="@{/login}" class="btn btn-3d-cyan btn-sm">Sign In to Claim</a>
+                        </div>
+
+                        <div th:if="${alreadyClaimedByViewer}" class="alert alert-info bg-info bg-opacity-10 border-info text-white mb-0">
+                            <i class="bi bi-check-circle-fill text-cyan me-2"></i>
+                            You already have an active claim request on this item. <a th:href="@{/claims/my-claims}" class="text-cyan fw-semibold">Track Claim Status &rarr;</a>
+                        </div>
+
+                        <div th:if="${canSubmitClaim}" class="p-4 rounded-4 bg-dark bg-opacity-60 border border-info border-opacity-35">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-clipboard2-check-fill text-cyan me-2"></i>Submit Ownership Claim Request</h5>
+                            <form th:action="@{/claims/submit/{id}(id=${item.id})}" th:object="${claimRequestDto}" method="post" data-prevent-double-submit="true">
+                                <div class="mb-3" th:if="${myLostItems != null and !#lists.isEmpty(myLostItems)}">
+                                    <label class="form-label-glow">Link Your Lost Report (Optional)</label>
+                                    <select th:field="*{lostItemId}" class="form-select form-select-glass">
+                                        <option value="">-- Select matching lost report --</option>
+                                        <option th:each="lost : ${myLostItems}" th:value="${lost.id}"
+                                                th:text="${lost.reportCode + ' - ' + lost.title}"></option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label-glow">Explain Why This Item Belongs to You *</label>
+                                    <textarea th:field="*{ownershipExplanation}" rows="3" class="form-control form-control-glass"
+                                              placeholder="Describe when and where you lost it and how it matches..." required minlength="10"></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label-glow">Unique Identifying Details (For Admin Verification) *</label>
+                                    <input type="text" th:field="*{identifyingDetails}" class="form-control form-control-glass"
+                                           placeholder="Serial number, engraved initials, sticker, passcode hint, contents..." required minlength="5"/>
+                                </div>
+                                <button type="submit" class="btn btn-3d-primary w-100" data-loading-text="Submitting Claim...">
+                                    <i class="bi bi-send-check-fill me-2"></i>Submit Claim Request
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Smart Matches Panel -->
+                <div class="glass-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-stars text-purple me-2"></i>Smart Matching Suggestions</h5>
+                        <span class="small text-muted">Indicative score only</span>
+                    </div>
+                    <p class="small text-muted mb-3">Automated similarity comparison based on category, item name, description keywords, campus location, and date.</p>
+
+                    <div th:if="${#lists.isEmpty(potentialMatches)}" class="small text-muted py-2">
+                        No strong opposite-type matches found right now.
+                    </div>
+
+                    <div class="d-flex flex-column gap-3" th:if="${!#lists.isEmpty(potentialMatches)}">
+                        <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25" th:each="m : ${potentialMatches}">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <div>
+                                    <span class="font-mono-code small text-cyan" th:text="${m.candidateItem.reportCode}">CODE</span>
+                                    <h6 class="fw-bold text-white mb-0" th:text="${m.candidateItem.title}">Candidate Title</h6>
+                                </div>
+                                <span class="status-badge" th:classappend="${m.badgeClass}" th:text="${m.matchPercentage + '% Match'}">82%</span>
+                            </div>
+                            <div class="progress bg-dark mb-2" style="height:6px;">
+                                <div class="progress-bar bg-info" th:style="'width:' + ${m.matchPercentage} + '%'"></div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-1 mb-2">
+                                <span class="badge bg-primary bg-opacity-25 text-light fw-normal" th:each="r : ${m.matchReasons}" th:text="${r}">Reason</span>
+                            </div>
+                            <a th:href="@{${m.candidateItem.itemType.name() == 'FOUND' ? '/found-items/' + m.candidateItem.id + '?linkedLostId=' + item.id : '/lost-items/' + m.candidateItem.id}}"
+                               class="btn btn-3d-outline btn-sm">Inspect Match &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
